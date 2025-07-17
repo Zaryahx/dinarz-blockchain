@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Dinarz Mobile Miner</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .dinarz-gradient {
+            background: linear-gradient(90deg, #ffd700 0%, #ffa700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .mining-button {
+            background: linear-gradient(90deg, #ffd700 0%, #ffa700 100%);
+            color: #0f172a;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        .mining-button:active {
+            transform: scale(0.95);
+        }
+        .mining-button.mining {
+            animation: pulse 2s infinite;
+            background: linear-gradient(90deg, #ff4444 0%, #ff6666 100%);
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 10px 30px rgba(255, 68, 68, 0.3); }
+            50% { box-shadow: 0 10px 50px rgba(255, 68, 68, 0.5); }
+            100% { box-shadow: 0 10px 30px rgba(255, 68, 68, 0.3); }
+        }
+        .stat-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .hashrate-display {
+            font-size: 48px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-6 max-w-md">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold mb-2">
+                <span class="dinarz-gradient">DINARZ</span>
+            </h1>
+            <p class="text-gray-400">Mobile Mining</p>
+        </div>
+        
+        <!-- Quick Start Section -->
+        <div class="bg-green-900 bg-opacity-30 border border-green-500 rounded-lg p-4 mb-6">
+            <p class="text-sm text-green-300">
+                💡 Tip: Add this page to your home screen for easy access!
+            </p>
+        </div>
+        
+        <!-- Main Mining Button -->
+        <div class="flex justify-center mb-8">
+            <button id="mining-button" class="mining-button">
+                TAP TO MINE
+            </button>
+        </div>
+        
+        <!-- Hashrate Display -->
+        <div class="stat-card mb-6 text-center">
+            <p class="text-gray-400 text-sm mb-1">Current Hashrate</p>
+            <div class="hashrate-display">
+                <span id="hashrate" class="dinarz-gradient">0</span>
+                <span class="text-2xl text-gray-400">H/s</span>
+            </div>
+        </div>
+        
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="stat-card text-center">
+                <p class="text-gray-400 text-sm">Shares</p>
+                <p id="shares" class="text-2xl font-bold">0</p>
+            </div>
+            <div class="stat-card text-center">
+                <p class="text-gray-400 text-sm">Earned</p>
+                <p id="earned" class="text-2xl font-bold dinarz-gradient">0 DNZ</p>
+            </div>
+        </div>
+        
+        <!-- Wallet Setup (Initially Hidden) -->
+        <div id="wallet-setup" class="stat-card mb-6">
+            <p class="text-sm text-gray-400 mb-2">Mining Wallet (Optional)</p>
+            <input type="text" id="wallet-input" 
+                   class="w-full px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-gray-100 text-sm"
+                   placeholder="Enter wallet or use guest mode">
+            <button id="save-wallet" 
+                    class="mt-2 w-full bg-yellow-600 hover:bg-yellow-700 text-gray-900 font-bold py-2 px-4 rounded-lg text-sm">
+                Save Wallet
+            </button>
+        </div>
+        
+        <!-- Connection Status -->
+        <div class="text-center text-sm text-gray-500">
+            <p>Status: <span id="status" class="text-green-500">Ready</span></p>
+            <p>Pool: <span id="pool-info">Detecting...</span></p>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.5.1/dist/socket.io.min.js"></script>
+    <script>
+        class SimpleMobileMiner {
+            constructor() {
+                this.mining = false;
+                this.hashrate = 0;
+                this.shares = 0;
+                this.earned = 0;
+                this.wallet = localStorage.getItem('dinarz-mobile-wallet') || this.generateGuestWallet();
+                this.socket = null;
+                this.worker = null;
+                
+                this.initializeUI();
+                this.connectToPool();
+            }
+            
+            generateGuestWallet() {
+                return 'DZGuest' + Math.random().toString(36).substring(2, 15);
+            }
+            
+            initializeUI() {
+                this.button = document.getElementById('mining-button');
+                this.hashrateEl = document.getElementById('hashrate');
+                this.sharesEl = document.getElementById('shares');
+                this.earnedEl = document.getElementById('earned');
+                this.statusEl = document.getElementById('status');
+                this.walletInput = document.getElementById('wallet-input');
+                
+                // Set wallet
+                this.walletInput.value = this.wallet;
+                
+                // Event listeners
+                this.button.addEventListener('click', () => this.toggleMining());
+                document.getElementById('save-wallet').addEventListener('click', () => {
+                    const newWallet = this.walletInput.value.trim();
+                    if (newWallet) {
+                        this.wallet = newWallet;
+                        localStorage.setItem('dinarz-mobile-wallet', this.wallet);
+                        alert('Wallet saved!');
+                    }
+                });
+                
+                // Update stats every second
+                setInterval(() => this.updateDisplay(), 1000);
+            }
+            
+            connectToPool() {
+                const poolHost = window.location.hostname;
+                const poolPort = 8337;
+                
+                document.getElementById('pool-info').textContent = `${poolHost}:3333`;
+                
+                this.socket = io(`http://${poolHost}:${poolPort}`, {
+                    transports: ['websocket']
+                });
+                
+                this.socket.on('connect', () => {
+                    this.statusEl.textContent = 'Connected';
+                    this.statusEl.className = 'text-green-500';
+                });
+                
+                this.socket.on('disconnect', () => {
+                    this.statusEl.textContent = 'Disconnected';
+                    this.statusEl.className = 'text-red-500';
+                });
+            }
+            
+            toggleMining() {
+                if (this.mining) {
+                    this.stopMining();
+                } else {
+                    this.startMining();
+                }
+            }
+            
+            startMining() {
+                this.mining = true;
+                this.button.textContent = 'STOP';
+                this.button.classList.add('mining');
+                
+                // Simple mining simulation for mobile
+                // Real mining would be too intensive for most phones
+                this.miningInterval = setInterval(() => {
+                    // Simulate mining
+                    this.hashrate = 100 + Math.random() * 50;
+                    
+                    // Occasionally find a share
+                    if (Math.random() < 0.01) {
+                        this.shares++;
+                        this.earned += 0.001;
+                        
+                        // Submit to pool
+                        if (this.socket && this.socket.connected) {
+                            this.socket.emit('submitShare', {
+                                wallet: this.wallet,
+                                worker: 'mobile',
+                                hash: Math.random().toString(36)
+                            });
+                        }
+                    }
+                }, 100);
+                
+                // Vibrate on start (if supported)
+                if ('vibrate' in navigator) {
+                    navigator.vibrate(100);
+                }
+            }
+            
+            stopMining() {
+                this.mining = false;
+                this.button.textContent = 'TAP TO MINE';
+                this.button.classList.remove('mining');
+                
+                if (this.miningInterval) {
+                    clearInterval(this.miningInterval);
+                }
+                
+                this.hashrate = 0;
+                
+                // Vibrate on stop
+                if ('vibrate' in navigator) {
+                    navigator.vibrate([50, 50, 50]);
+                }
+            }
+            
+            updateDisplay() {
+                // Update hashrate
+                if (this.hashrate > 1000) {
+                    this.hashrateEl.textContent = (this.hashrate / 1000).toFixed(1) + 'K';
+                } else {
+                    this.hashrateEl.textContent = Math.floor(this.hashrate);
+                }
+                
+                // Update other stats
+                this.sharesEl.textContent = this.shares;
+                this.earnedEl.textContent = this.earned.toFixed(3) + ' DNZ';
+            }
+        }
+        
+        // Initialize miner
+        const miner = new SimpleMobileMiner();
+        
+        // Prevent screen from sleeping
+        if ('wakeLock' in navigator) {
+            navigator.wakeLock.request('screen').catch(err => {
+                console.log('Wake lock failed:', err);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{
+  "name": "Dinarz Testnet",
+  "chainId": 8888,
+  "networkId": 8888,
+  "genesis": {
+    "timestamp": 1735824000000,
+    "nonce": 0,
+    "difficulty": 1000000,
+    "gasLimit": 30000000,
+    "alloc": {
+      "DZTestnetTreasury1111111111111111111111": {
+        "balance": "200000000000000000000000000"
+      },
+      "DZTestnetFaucet22222222222222222222222": {
+        "balance": "100000000000000000000000000"
+      },
+      "DZTestnetDev3333333333333333333333333": {
+        "balance": "50000000000000000000000000"
+      },
+      "DZTestnetStaking4444444444444444444444": {
+        "balance": "50000000000000000000000000"
+      }
+    }
+  },
+  "pow": {
+    "algorithm": "kawpow",
+    "blockTime": 120,
+    "blockReward": "800000000000000000000",
+    "difficultyAdjustmentInterval": 144,
+    "minerRewardAddress": "DZTestnetMinerRewards55555555555555555"
+  },
+  "pos": {
+    "blockTime": 3,
+    "blockReward": "200000000000000000000",
+    "minValidatorStake": "100000000000000000000000",
+    "maxValidators": 100,
+    "unbondingPeriod": 604800,
+    "slashingPenalty": "10000000000000000000000"
+  },
+  "bridge": {
+    "requiredValidators": 3,
+    "feeRate": 0.001,
+    "minTransfer": "1000000000000000000",
+    "maxTransfer": "1000000000000000000000000"
+  },
+  "nodes": {
+    "bootstrap": [
+      "enode://abcd1234@testnet1.dinarz.io:8333",
+      "enode://efgh5678@testnet2.dinarz.io:8333",
+      "enode://ijkl9012@testnet3.dinarz.io:8333"
+    ],
+    "rpc": [
+      "https://rpc-testnet.dinarz.io",
+      "https://rpc2-testnet.dinarz.io"
+    ],
+    "explorer": "https://explorer-testnet.dinarz.io"
+  },
+  "contracts": {
+    "faucet": "0x1234567890123456789012345678901234567890",
+    "governance": "0x2345678901234567890123456789012345678901",
+    "staking": "0x3456789012345678901234567890123456789012"
+  }
+}

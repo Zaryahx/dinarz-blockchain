@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinarz Blockchain Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="/">
+                    <span class="logo">DINARZ</span>
+                    <span class="subtitle">EXPLORER</span>
+                </a>
+            </div>
+            <div class="nav-menu">
+                <a href="/pow" class="nav-link">POW Chain</a>
+                <a href="/pos" class="nav-link">POS Chain</a>
+            </div>
+            <div class="nav-search">
+                <form action="/search" method="get">
+                    <input type="text" name="q" placeholder="Search by address, tx hash, or block..." class="search-input">
+                    <button type="submit" class="search-btn">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="main-content">
+        <%- body %>
+    </main>
+    
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Dinarz Blockchain. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script src="/js/explorer.js"></script>
+</body>
+</html>

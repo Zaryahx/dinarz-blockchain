@@ -1,0 +1,30 @@
+{
+  "name": "@dinarz/wallet",
+  "version": "1.0.0",
+  "description": "Dinarz Wallet - Unified wallet for both chains",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@dinarz/shared": "file:../shared",
+    "axios": "^1.6.5",
+    "bip39": "^3.1.0",
+    "chalk": "^4.1.2",
+    "hdkey": "^2.1.0",
+    "inquirer": "^8.2.6",
+    "level": "^8.0.0",
+    "qrcode": "^1.5.3"
+  },
+  "devDependencies": {
+    "@types/hdkey": "^2.1.0",
+    "@types/inquirer": "^8.2.10",
+    "@types/node": "^20.11.0",
+    "@types/qrcode": "^1.5.5",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.3.3"
+  }
+}

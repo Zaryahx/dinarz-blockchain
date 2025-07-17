@@ -1,0 +1,65 @@
+<% layout('layout') -%>
+
+<div class="container">
+    <div class="hero">
+        <h1 class="hero-title">Dinarz Blockchain Explorer</h1>
+        <p class="hero-subtitle">Explore the dual-chain ecosystem</p>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Supply</h3>
+            <p class="stat-value">4,000,000,000 DNZ</p>
+        </div>
+        <div class="stat-card">
+            <h3>POW Height</h3>
+            <p class="stat-value"><%= stats?.pow?.height || 0 %></p>
+        </div>
+        <div class="stat-card">
+            <h3>POS Height</h3>
+            <p class="stat-value"><%= stats?.pos?.height || 0 %></p>
+        </div>
+        <div class="stat-card">
+            <h3>Network Hashrate</h3>
+            <p class="stat-value"><%= stats?.pow?.hashrate ? (parseInt(stats.pow.hashrate) / 1e12).toFixed(2) : '0' %> TH/s</p>
+        </div>
+    </div>
+    
+    <div class="chains-section">
+        <div class="chain-column">
+            <h2 class="chain-title">POW Chain - Latest Blocks</h2>
+            <div class="blocks-list">
+                <% powBlocks.forEach(block => { %>
+                    <div class="block-item">
+                        <div class="block-header">
+                            <a href="/block/pow/<%= block.height %>" class="block-height">#<%= block.height %></a>
+                            <span class="block-time"><%= new Date(block.timestamp).toLocaleString() %></span>
+                        </div>
+                        <div class="block-info">
+                            <span class="block-hash"><%= block.hash.substring(0, 20) %>...</span>
+                            <span class="block-txs"><%= block.transactions %> txs</span>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        </div>
+        
+        <div class="chain-column">
+            <h2 class="chain-title">POS Chain - Latest Blocks</h2>
+            <div class="blocks-list">
+                <% posBlocks.forEach(block => { %>
+                    <div class="block-item">
+                        <div class="block-header">
+                            <a href="/block/pos/<%= block.height %>" class="block-height">#<%= block.height %></a>
+                            <span class="block-time"><%= new Date(block.timestamp).toLocaleString() %></span>
+                        </div>
+                        <div class="block-info">
+                            <span class="block-hash"><%= block.hash.substring(0, 20) %>...</span>
+                            <span class="block-txs"><%= block.transactions %> txs</span>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,79 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Dinarz Blockchain Services
+  - job_name: 'dinarz-pow-chain'
+    static_configs:
+      - targets: ['pow-chain:8334']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  - job_name: 'dinarz-pos-chain'
+    static_configs:
+      - targets: ['pos-chain:9334']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  - job_name: 'dinarz-bridge'
+    static_configs:
+      - targets: ['bridge:8335']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  - job_name: 'dinarz-dashboard-backend'
+    static_configs:
+      - targets: ['dashboard-backend:8336']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  - job_name: 'dinarz-mining-pool'
+    static_configs:
+      - targets: ['mining-pool:8337']
+    metrics_path: '/api/metrics'
+    scrape_interval: 15s
+
+  - job_name: 'dinarz-explorer'
+    static_configs:
+      - targets: ['explorer:8338']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  - job_name: 'dinarz-faucet'
+    static_configs:
+      - targets: ['faucet:8339']
+    metrics_path: '/metrics'
+    scrape_interval: 60s
+
+  # System monitoring
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 30s
+
+  # Database monitoring
+  - job_name: 'postgres-exporter'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+    scrape_interval: 30s
+
+  - job_name: 'redis-exporter'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+    scrape_interval: 30s
+
+  # Nginx monitoring
+  - job_name: 'nginx-exporter'
+    static_configs:
+      - targets: ['nginx-exporter:9113']
+    scrape_interval: 30s

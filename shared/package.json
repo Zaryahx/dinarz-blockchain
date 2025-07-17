@@ -1,0 +1,25 @@
+{
+  "name": "@dinarz/shared",
+  "version": "1.0.0",
+  "description": "Shared components for Dinarz Blockchain",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "jest"
+  },
+  "dependencies": {
+    "crypto-js": "^4.2.0",
+    "elliptic": "^6.5.4",
+    "merkletreejs": "^0.3.11",
+    "bignumber.js": "^9.1.2",
+    "web3": "^4.3.0",
+    "ethers": "^6.10.0"
+  },
+  "devDependencies": {
+    "@types/crypto-js": "^4.2.1",
+    "@types/elliptic": "^6.4.16",
+    "typescript": "^5.3.3"
+  }
+}

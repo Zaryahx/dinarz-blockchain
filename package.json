@@ -1,0 +1,61 @@
+{
+  "name": "dinarz-blockchain",
+  "version": "1.0.0",
+  "description": "Dinarz Blockchain - Dual-chain blockchain network with DNZ cryptocurrency",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run pow-chain\" \"npm run pos-chain\" \"npm run bridge\" \"npm run dashboard\"",
+    "pow-chain": "cd pow-chain && npm start",
+    "pos-chain": "cd pos-chain && npm start",
+    "bridge": "cd bridge && npm start",
+    "dashboard": "cd dashboard/frontend && npm run dev",
+    "dashboard-backend": "cd dashboard/backend && npm start",
+    "mining": "cd mining && npm start",
+    "wallet": "cd wallet && npm start",
+    "explorer": "cd explorer && npm start",
+    "cli": "cd cli && npm start",
+    "test": "jest",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,md}\"",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down"
+  },
+  "keywords": [
+    "blockchain",
+    "cryptocurrency",
+    "dnz",
+    "dinarz",
+    "pow",
+    "pos",
+    "defi",
+    "mining"
+  ],
+  "author": "Dinarz Blockchain Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "concurrently": "^8.2.2",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react": "^7.33.2",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.2.4",
+    "typescript": "^5.3.3"
+  },
+  "workspaces": [
+    "shared",
+    "pow-chain",
+    "pos-chain",
+    "bridge",
+    "wallet",
+    "mining",
+    "dashboard/frontend",
+    "dashboard/backend",
+    "explorer",
+    "cli"
+  ]
+}

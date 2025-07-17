@@ -1,0 +1,159 @@
+version: '3.8'
+
+services:
+  # POW Chain
+  pow-chain:
+    build:
+      context: .
+      dockerfile: docker/pow-chain.Dockerfile
+    container_name: dinarz-pow-chain
+    ports:
+      - "8333:8333"  # P2P
+      - "8334:8334"  # RPC
+    volumes:
+      - pow-data:/data
+    environment:
+      - POW_DB_PATH=/data
+      - POW_RPC_PORT=8334
+      - POW_P2P_PORT=8333
+    networks:
+      - dinarz-network
+    restart: unless-stopped
+
+  # POS Chain
+  pos-chain:
+    build:
+      context: .
+      dockerfile: docker/pos-chain.Dockerfile
+    container_name: dinarz-pos-chain
+    ports:
+      - "9333:9333"  # P2P
+      - "9334:9334"  # RPC
+    volumes:
+      - pos-data:/data
+    environment:
+      - POS_DB_PATH=/data
+      - POS_RPC_PORT=9334
+      - POS_P2P_PORT=9333
+    networks:
+      - dinarz-network
+    restart: unless-stopped
+
+  # Bridge
+  bridge:
+    build:
+      context: .
+      dockerfile: docker/bridge.Dockerfile
+    container_name: dinarz-bridge
+    ports:
+      - "8335:8335"  # RPC
+    volumes:
+      - bridge-data:/data
+    environment:
+      - BRIDGE_RPC_PORT=8335
+      - POW_RPC_ENDPOINT=http://pow-chain:8334
+      - POS_RPC_ENDPOINT=http://pos-chain:9334
+    depends_on:
+      - pow-chain
+      - pos-chain
+    networks:
+      - dinarz-network
+    restart: unless-stopped
+
+  # Dashboard Backend
+  dashboard-backend:
+    build:
+      context: .
+      dockerfile: docker/dashboard-backend.Dockerfile
+    container_name: dinarz-dashboard-backend
+    ports:
+      - "8336:8336"
+    environment:
+      - PORT=8336
+      - POW_ENDPOINT=http://pow-chain:8334
+      - POS_ENDPOINT=http://pos-chain:9334
+      - BRIDGE_ENDPOINT=http://bridge:8335
+      - FRONTEND_URL=http://localhost:3000
+    depends_on:
+      - pow-chain
+      - pos-chain
+      - bridge
+    networks:
+      - dinarz-network
+    restart: unless-stopped
+
+  # Dashboard Frontend
+  dashboard-frontend:
+    build:
+      context: .
+      dockerfile: docker/dashboard-frontend.Dockerfile
+    container_name: dinarz-dashboard-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://localhost:8336
+      - VITE_WS_URL=ws://localhost:8336
+    depends_on:
+      - dashboard-backend
+    networks:
+      - dinarz-network
+    restart: unless-stopped
+
+  # Explorer
+  explorer:
+    build:
+      context: .
+      dockerfile: docker/explorer.Dockerfile
+    container_name: dinarz-explorer
+    ports:
+      - "8337:8337"
+    environment:
+      - EXPLORER_PORT=8337
+      - POW_ENDPOINT=http://pow-chain:8334
+      - POS_ENDPOINT=http://pos-chain:9334
+      - BRIDGE_ENDPOINT=http://bridge:8335
+    depends_on:
+      - pow-chain
+      - pos-chain
+    networks:
+      - dinarz-network
+    restart: unless-stopped
+
+  # Redis (for caching)
+  redis:
+    image: redis:7-alpine
+    container_name: dinarz-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - dinarz-network
+    restart: unless-stopped
+
+  # PostgreSQL (for analytics)
+  postgres:
+    image: postgres:15-alpine
+    container_name: dinarz-postgres
+    environment:
+      - POSTGRES_USER=dinarz
+      - POSTGRES_PASSWORD=dinarz123
+      - POSTGRES_DB=dinarz_analytics
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - dinarz-network
+    restart: unless-stopped
+
+volumes:
+  pow-data:
+  pos-data:
+  bridge-data:
+  redis-data:
+  postgres-data:
+
+networks:
+  dinarz-network:
+    driver: bridge

@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "npmClient": "npm",
+  "workspaces": [
+    "shared",
+    "pow-chain",
+    "pos-chain",
+    "bridge",
+    "wallet",
+    "mining",
+    "dashboard/frontend",
+    "dashboard/backend",
+    "explorer",
+    "cli"
+  ],
+  "command": {
+    "bootstrap": {
+      "hoist": true
+    },
+    "version": {
+      "allowBranch": ["main", "master"],
+      "message": "chore(release): publish %s"
+    }
+  }
+}
