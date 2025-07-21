@@ -54,4 +54,4 @@ wallet-data/
 Thumbs.db
 
 # Docker
-.dockerignore
+.dockerignore.env.production.secure
